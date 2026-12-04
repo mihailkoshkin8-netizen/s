@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>Subway Runner 3D — Tanks, Buses &amp; Kumys</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ================= HUD ================= -->
+<div id="ui">Счёт: <span id="score">0</span></div>
+<div id="goldaHud"><span class="gold-slot" data-size="22"></span> Голда: <span id="golda">0</span></div>
+<div id="kumys">
+  🥛 Сперма
+  <div id="kumysBar"><div id="kumysFill"></div></div>
+  <div id="kumysStatus">готов</div>
+</div>
+<div id="eventBanner"></div>
+<div id="announceBar"></div>
+<button id="pauseBtn">⏸</button>
+
+<!-- ================= BOOT ================= -->
+<div class="screen center" id="bootScreen">
+  <h1>Subway Runner 3D</h1>
+  <div class="spinner"></div>
+  <div class="label" id="bootText">Проверка соединения…</div>
+</div>
+
+<!-- ================= OFFLINE ================= -->
+<div class="screen center" id="offlineScreen" style="display:none;">
+  <h1 style="color:#ff5555;">НЕТ СОЕДИНЕНИЯ</h1>
+  <div class="label" id="offlineText">Для входа в игру нужен интернет.</div>
+  <button class="menu-btn" id="btnOfflineRetry">ПОВТОРИТЬ</button>
+</div>
+
+<!-- ================= CRASH ================= -->
+<div class="screen center crash" id="crashScreen" style="display:none;">
+  <div class="crash-title">FATAL ERROR</div>
+  <div class="crash-text" id="crashText">Соединение потеряно</div>
+  <button class="menu-btn" id="btnCrashReload">ПЕРЕЗАПУСК</button>
+</div>
+
+<!-- ================= MENU ================= -->
+<div class="screen center" id="menuScreen" style="display:none;">
+  <h1>Побег голдаджона за голдишкой</h1>
+  <h2>Голда, тцк, и банка спермы</h2>
+  <div class="label">Лучший рекорд</div>
+  <div class="big" id="menuBest">0</div>
+  <div class="label">Голда на балансе</div>
+  <div class="big gold-big" id="menuTotalGolda">0</div>
+  <button class="menu-btn" id="btnPlay">▶ ИГРАТЬ</button>
+  <div class="menu-row">
+    <button class="menu-btn half" id="btnShop">🛒 МАГАЗЭН</button>
+    <button class="menu-btn half" id="btnCasino">🎰 КАЗИНО</button>
+  </div>
+  <button class="menu-btn small" id="btnSettings">⚙ НАСТРОЙКИ</button>
+</div>
+
+<!-- ================= SHOP ================= -->
+<div class="screen top" id="shopScreen" style="display:none;">
+  <h1>Магазэн</h1>
+  <div id="shopGolda" class="shop-balance"></div>
+  <div class="tabs">
+    <button class="tab active" data-tab="skins">Скины</button>
+    <button class="tab" data-tab="abilities">Способности</button>
+    <button class="tab" data-tab="gold">Голда</button>
+    <button class="tab" data-tab="promo">Промокоды</button>
+  </div>
+
+  <div class="tab-panel" id="tab-skins">
+    <div id="skinList"></div>
+  </div>
+
+  <div class="tab-panel" id="tab-abilities" style="display:none;">
+    <div class="soon">COMING SOON</div>
+    <div class="label">Способности и бусты появятся позже</div>
+  </div>
+
+  <div class="tab-panel" id="tab-gold" style="display:none;">
+    <div class="gold-packs">
+      <div class="gold-pack"><div class="gp-amount">500</div><div class="gp-price">99 ₽</div><div class="soon-tag">COMING SOON</div></div>
+      <div class="gold-pack"><div class="gp-amount">1500</div><div class="gp-price">249 ₽</div><div class="soon-tag">COMING SOON</div></div>
+      <div class="gold-pack"><div class="gp-amount">5000</div><div class="gp-price">699 ₽</div><div class="soon-tag">COMING SOON</div></div>
+    </div>
+    <div class="label">Покупка голды появится позже</div>
+  </div>
+
+  <div class="tab-panel" id="tab-promo" style="display:none;">
+    <div class="promo-row">
+      <input id="promoInput" type="text" placeholder="ВВЕДИ ПРОМОКОД" autocomplete="off" spellcheck="false">
+      <button class="mini-btn" id="promoApply">ПРИМЕНИТЬ</button>
+    </div>
+    <div id="promoMsg" class="msg"></div>
+  </div>
+
+  <button class="menu-btn" id="btnShopBack">← НАЗАД</button>
+</div>
+
+<!-- ================= SETTINGS ================= -->
+<div class="screen top" id="settingsScreen" style="display:none;">
+  <h1>Настройки</h1>
+  <table class="info-table">
+    <tr><td>Ранг</td><td id="setRank">—</td></tr>
+    <tr><td>HWID</td><td id="setHwid">—</td></tr>
+    <tr><td>Рекорд</td><td id="setBest">0</td></tr>
+    <tr><td>Всего голды</td><td id="setGold">0</td></tr>
+    <tr><td>Скин</td><td id="setSkin">—</td></tr>
+    <tr><td>Сервер</td><td id="setServer">—</td></tr>
+  </table>
+  <button class="menu-btn" id="btnSettingsBack">← НАЗАД</button>
+</div>
+
+<!-- ================= CASINO ================= -->
+<div class="screen top" id="casinoScreen" style="display:none;">
+  <h1>🎰 Казино</h1>
+  <div class="casino-balance">Баланс: <span id="casinoBalance">0</span></div>
+
+  <div class="bet-row">
+    <input id="betInput" type="text" inputmode="numeric" placeholder="Ставка" autocomplete="off">
+    <button class="mini-btn" id="betConfirm">ПОДТВЕРДИТЬ</button>
+  </div>
+  <div id="betMsg" class="msg"></div>
+
+  <div class="game-cards" id="gameCards">
+    <div class="game-card" data-game="roulette">
+      <div class="game-ico">🎰</div>
+      <div class="game-name">Рулетка</div>
+      <div class="game-desc">2 в ряд — ×1.3<br>3 в ряд — ×12</div>
+    </div>
+    <div class="game-card" data-game="wheel">
+      <div class="game-ico">🎡</div>
+      <div class="game-name">Колесо фортуны</div>
+      <div class="game-desc">Множители до ×3<br>честные шансы</div>
+    </div>
+  </div>
+
+  <div id="casinoPlayArea" style="display:none;">
+    <div id="rouletteView" style="display:none;">
+      <div class="reels">
+        <div class="reel" id="reel0">🍒</div>
+        <div class="reel" id="reel1">🍋</div>
+        <div class="reel" id="reel2">🔔</div>
+      </div>
+      <button class="menu-btn" id="spinRoulette">КРУТИТЬ</button>
+      <div id="rouletteResult" class="msg big-msg"></div>
+    </div>
+
+    <div id="wheelView" style="display:none;">
+      <div class="wheel-wrap">
+        <div class="wheel-pointer">▼</div>
+        <canvas id="wheelCanvas" width="320" height="320"></canvas>
+      </div>
+      <button class="menu-btn" id="spinWheel">КРУТИТЬ</button>
+      <div id="wheelResult" class="msg big-msg"></div>
+    </div>
+
+    <button class="menu-btn small" id="casinoGameBack">← СМЕНИТЬ ИГРУ</button>
+  </div>
+
+  <button class="menu-btn" id="btnCasinoBack">← НАЗАД</button>
+</div>
+
+<!-- ================= PAUSE ================= -->
+<div class="screen center" id="pauseScreen" style="display:none;">
+  <h1>ПАУЗА</h1>
+  <button class="menu-btn" id="btnResume">▶ ПРОДОЛЖИТЬ</button>
+  <button class="menu-btn" id="btnQuitToMenu">В ГЛАВНОЕ МЕНЮ</button>
+</div>
+
+<!-- ================= GAME OVER ================= -->
+<div class="screen center" id="overScreen" style="display:none;">
+  <h1>Тимофей догнал</h1>
+  <div class="label">Счёт</div>
+  <div class="big" id="overScore">0</div>
+  <div class="label">Забрал голды</div>
+  <div class="big gold-big" id="overGolda">0</div>
+  <div class="label">Лучший рекорд</div>
+  <div class="big" id="overBest">0</div>
+  <button class="menu-btn" id="btnRetry">Беги снова за голдой</button>
+  <button class="menu-btn" id="btnMenu">В ГЛАВНОЕ МЕНЮ</button>
+</div>
+
+<div id="watermark">created by : WorkSaturn17940</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/golda-icon.js"></script>
+<script src="js/skins.js"></script>
+<script src="js/net.js"></script>
+<script src="js/server.js"></script>
+<script src="js/game.js"></script>
+<script src="js/casino.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
